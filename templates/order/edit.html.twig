@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Commande{% endblock %}
+
+{% block body %}
+<div class="container mt-5 mb-5">
+    <h1 class="text-center mb-4">Modifier une commande</h1>
+
+    {{ form_start(form) }}
+
+    <div id="order-items"
+        data-prototype="
+            <div class='order-item mb-3 p-3'>
+                <div class='row'>
+                    <div class='col-md-4'>{{ form_widget(form.orderItems.vars.prototype.product)|e('html_attr') }}</div>
+                    <div class='col-md-3'>{{ form_widget(form.orderItems.vars.prototype.quantity)|e('html_attr') }}</div>
+                    <div class='col-md-3'>{{ form_widget(form.orderItems.vars.prototype.status)|e('html_attr') }}</div>
+                    <div class='col-md-2 d-flex align-items-end'>
+                        <button type='button' class='btn btn-danger remove-item w-100'>Supprimer</button>
+                    </div>
+                </div>
+            </div>
+        "
+    >
+
+        {% for orderItem in form.orderItems %}
+            <div class="order-item mb-3 p-3">
+                <div class="row">
+                    <div class="col-md-4">
+                        {{ form_label(orderItem.product) }}
+                        {{ form_widget(orderItem.product) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_label(orderItem.quantity) }}
+                        {{ form_widget(orderItem.quantity) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_label(orderItem.status) }}
+                        {{ form_widget(orderItem.status) }}
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-danger remove-item w-100">Supprimer</button>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="d-flex justify-content-end mb-3">
+        <button type="button" id="add-item" class="btn btn-success mt-2">Ajouter un bloc produit</button>
+    </div>
+
+    <hr>
+
+    <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary mt-3">Enregistrer</button>
+    </div>
+
+    {{ form_end(form) }}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const collectionHolder = document.getElementById('order-items');
+    const addButton = document.getElementById('add-item');
+
+    let index = collectionHolder.querySelectorAll('.order-item').length;
+
+    addButton.addEventListener('click', () => {
+        const prototype = collectionHolder.dataset.prototype;
+        const newForm = prototype.replace(/__name__/g, index);
+        index++;
+
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = newForm.trim();
+        const item = tempDiv.firstChild;
+
+        collectionHolder.appendChild(item);
+    });
+
+    collectionHolder.addEventListener('click', (e) => {
+        if (e.target.classList.contains('remove-item')) {
+            e.target.closest('.order-item').remove();
+        }
+    });
+});
+</script>
+{% endblock %}
